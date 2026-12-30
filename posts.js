@@ -44,6 +44,12 @@ const validate = (body, { partial = false } = {}) => {
   requireString("description", 20, "Description");
   requireString("content", 1, "The post");
 
+  for (const [field, max] of [["seoTitle", 100], ["seoDescription", 200]]) {
+    if (has(field) && (typeof body[field] !== "string" || body[field].trim().length > max)) {
+      errors[field] = `Use up to ${max} characters, or leave this field empty.`;
+    }
+  }
+
   if (!partial || has("slug")) {
     const slug = body.slug;
     if (typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
@@ -79,6 +85,8 @@ const shape = (body) => ({
   slug: body.slug?.trim(),
   title: body.title?.trim(),
   description: body.description?.trim(),
+  seoTitle: body.seoTitle?.trim(),
+  seoDescription: body.seoDescription?.trim(),
   content: body.content,
   date: body.date,
   tags: Array.isArray(body.tags)
